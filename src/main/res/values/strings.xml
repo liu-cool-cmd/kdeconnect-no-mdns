@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">KDE Connect No-mDNS</string>
+    <string name="xposed_description">Disables KDE Connect mDNS NsdService advertising/discovery to eliminate persistent Wi-Fi MulticastLock drain while preserving UDP 1716 auto-discovery and persistent TCP connections.</string>
+    <string-array name="xposed_scope">
+        <item>org.kde.kdeconnect_tp</item>
+    </string-array>
+</resources>
