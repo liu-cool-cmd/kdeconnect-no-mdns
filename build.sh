@@ -3,7 +3,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/Android/Sdk}}"
-VERSION="${1:-1.0.0}"
+VERSION="${1:-1.1.0}"
 BUILD_DIR="$ROOT/build"
 
 BUILD_TOOLS="$(ls -1 "$SDK_DIR/build-tools" | sort -V | tail -n1)"

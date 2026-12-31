@@ -20,7 +20,10 @@
 - **外科手术级作用域**：仅 Hook `org.kde.kdeconnect_tp` 一个应用，不 Hook 系统框架，零权限、无桌面图标、无后台服务。
 - **兼容官方正版**：无需自编译换包，继续使用 Google Play / F-Droid 官方版并正常自动更新。
 - **功能完整无损**：原生 UDP 1716 局域网自动发现、固定 IP 直连、24 小时常连与灭屏同步均不受影响。
-- **安全降级**：使用 `findClassIfExists` 与逐方法异常捕获；即使未来新版重构了 `MdnsDiscovery` 类名，也只会静默跳过而不会导致 App 崩溃。
+- **双防线 + 失效主动提醒（`v1.1.0`）**：
+  - 主防线拦截 `MdnsDiscovery` 4 个生命周期方法。
+  - 兜底防线在 KDE Connect 进程内 Hook Android 公开 SDK 接口 `NsdManager.registerService()` / `discoverServices()`（仅匹配 `_kdeconnect`），即使未来 KDE Connect 重构改名也能继续拦住 `NsdService` 多播锁。
+  - 正常工作时彻底静默（`4/4` 正常、0 通知、不写本地配置）；一旦检测到主 Hook 失效或兜底触发，会在独立通知渠道（**KDE Connect No-mDNS Alerts**，可在系统通知设置里单独关闭、不影响 KDE Connect 自身通知）发出可划掉的告警（24 小时 / 重启后未修复重提、点击直达 Releases），并在打开 KDE Connect 界面时补一条简短 `Toast`。
 
 ## 使用前提
 
@@ -29,7 +32,7 @@
 
 ## 安装步骤
 
-1. 前往 [Releases](https://github.com/liu-cool-cmd/kdeconnect-no-mdns/releases) 下载并安装 `kdeconnect-no-mdns-v1.0.0.apk`。
+1. 前往 [Releases](https://github.com/liu-cool-cmd/kdeconnect-no-mdns/releases) 下载并安装 `kdeconnect-no-mdns-v1.1.0.apk`。
 2. 打开 **Vector** / **LSPosed 管理器** → **模块** → 启用 **KDE Connect No-mDNS**。
 3. 确认作用域已勾选 **KDE Connect**（`org.kde.kdeconnect_tp`，已通过 `xposedscope` 默认预设）。
 4. 强行停止并重新打开 **KDE Connect**（或重启手机）。
@@ -78,7 +81,7 @@ adb logcat -d | grep KdeConnectNoMdns
 ./build.sh
 ```
 
-输出产物：`build/kdeconnect-no-mdns-v1.0.0.apk` 与 `build/kdeconnect-no-mdns-v1.0.0.sha256`。
+输出产物：`build/kdeconnect-no-mdns-v1.1.0.apk` 与 `build/kdeconnect-no-mdns-v1.1.0.sha256`。
 
 </details>
 

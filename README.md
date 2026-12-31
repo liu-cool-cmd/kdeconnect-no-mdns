@@ -20,7 +20,10 @@ Meanwhile, KDE Connect's actual sync traffic (notifications, clipboard, file tra
 - **Surgical Scope**: Hooks only `org.kde.kdeconnect_tp` — zero system-framework hooks, zero permissions, no launcher icon, no background service.
 - **Official APK Compatible**: Keep installing and auto-updating official KDE Connect from Google Play / F-Droid.
 - **Preserves Full Functionality**: Native UDP 1716 LAN auto-discovery, Custom IP pairing, and 24/7 persistent TCP 1716 connections remain completely untouched.
-- **Fail-Safe**: Uses `findClassIfExists` with per-method error guards; if a future KDE Connect update refactors `MdnsDiscovery`, it degrades gracefully without crashing the app.
+- **Defense-in-Depth + Self-Check Alerts (`v1.1.0`)**:
+  - Primary hooks suppress `MdnsDiscovery` lifecycle methods cleanly.
+  - Fallback hooks on Android's public `NsdManager.registerService()` / `discoverServices()` (strictly scoped to `_kdeconnect` inside `org.kde.kdeconnect_tp`) catch registrations even if a future KDE Connect update refactors `MdnsDiscovery`.
+  - Completely silent when healthy (`4/4` hooks active, zero notifications, zero prefs I/O). If a future update degrades the primary hooks or triggers the fallback, posts a dismissible alert on a dedicated notification channel (`KDE Connect No-mDNS Alerts`, individually mutable in Android settings, 24 h / reboot re-reminder, tap to open Releases) plus a rate-limited Toast when opening the KDE Connect UI.
 
 ## Requirements
 
@@ -29,7 +32,7 @@ Meanwhile, KDE Connect's actual sync traffic (notifications, clipboard, file tra
 
 ## Installation
 
-1. Download `kdeconnect-no-mdns-v1.0.0.apk` from [Releases](https://github.com/liu-cool-cmd/kdeconnect-no-mdns/releases) and install it.
+1. Download `kdeconnect-no-mdns-v1.1.0.apk` from [Releases](https://github.com/liu-cool-cmd/kdeconnect-no-mdns/releases) and install it.
 2. Open **Vector** / **LSPosed Manager** → **Modules** → enable **KDE Connect No-mDNS**.
 3. Confirm the scope includes **KDE Connect** (`org.kde.kdeconnect_tp`) — pre-selected automatically via `xposedscope`.
 4. Force-stop and reopen **KDE Connect** (or reboot).
@@ -78,7 +81,7 @@ Requires JDK 11+ and Android SDK (`build-tools` + `platforms/android-*`). No Gra
 ./build.sh
 ```
 
-Output: `build/kdeconnect-no-mdns-v1.0.0.apk` and `build/kdeconnect-no-mdns-v1.0.0.sha256`.
+Output: `build/kdeconnect-no-mdns-v1.1.0.apk` and `build/kdeconnect-no-mdns-v1.1.0.sha256`.
 
 </details>
 
